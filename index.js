@@ -1,37 +1,40 @@
-
-
 const jsonfile = require('jsonfile');
-const moment = require('moment');
 const simpleGit = require('simple-git');
-const randomInt = require('random-int'); // Corrected import
+const moment = require('moment');
 
 const FILE_PATH = '/home/bilal-ashiq/computer_Science/data.json';
-const REPO_PATH = '/home/bilal-ashiq/computer_Science'; // Path to Git repo
+const REPO_PATH = '/home/bilal-ashiq/computer_Science';
 
-const makeCommit = async (n) => {
-    if (n === 0) return simpleGit(REPO_PATH).push();
+const commitDates = [
+  '2024-06-10',
+  '2024-06-11',
+  '2024-06-14',
+  '2024-06-15',
+];
 
-    const x = Math.floor(Math.random() * 10) + 1;
-    const y = Math.floor(Math.random() * 54) + 1;
-    
+const makeCommitsOnDates = async () => {
+  const git = simpleGit(REPO_PATH);
 
-    const DATE = moment().subtract(1, 'y').add(8, 'w')
-        .add(x, 'w').add(y, 'd').format();
+  for (const dateStr of commitDates) {
+    const DATE = moment(dateStr).format(); // ISO format
 
     const data = { date: DATE };
+    console.log(`Committing on: ${DATE}`);
 
-    console.log(DATE);
+    // Write data to the JSON file
+    await jsonfile.writeFile(FILE_PATH, data);
 
-    jsonfile.writeFile(FILE_PATH, data, async () => {
-        const git = simpleGit(REPO_PATH);
+    // Stage the file
+    await git.add(FILE_PATH);
 
-        await git.add(FILE_PATH);
-        await git.commit(DATE, { '--date': DATE });
-
-        makeCommit(--n);
+    // Commit with date
+    await git.commit(`Commit on ${DATE}`, {
+      '--date': DATE,
     });
-}
+  }
 
-makeCommit(200);
+  // Push all commits to remote
+  await git.push();
+};
 
-
+makeCommitsOnDates();
